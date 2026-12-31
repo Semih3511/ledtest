@@ -16,7 +16,14 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y zip unzip autoconf automake libtool libltdl-dev autopoint pkg-config zlib1g-dev libncurses5-dev libtinfo5 cmake libffi-dev libssl-dev
           pip install buildozer setuptools cython==0.29.37
-      - run: yes | buildozer -v android debug
+            - run: |
+          yes | python -c "
+          from buildozer.targets.android import TargetAndroid as T
+          from buildozer.scripts.client import main
+          old = T._android_list_build_tools_versions
+          T._android_list_build_tools_versions = lambda self: [v for v in old(self) if 'rc' not in str(v)]
+          main()
+          " -v android debug
       - uses: actions/upload-artifact@v4
         with:
           name: apk
